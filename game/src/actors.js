@@ -1,0 +1,216 @@
+// The moving pieces: players (with their shadows, numbers and dive poses) and the
+// ball (with its shadow and speed trail). No state lives here; everything is read
+// from the match the model steps.
+
+import { TEAMS } from './teams.js';
+import { FIELD } from './field.js';
+
+const FONT = '"Segoe UI", system-ui, sans-serif';
+
+const KEEPER_TINT = { home: '#ffe0b0', away: '#bcd2f2' };
+
+export function drawShadows(ctx, match) {
+  ctx.save();
+  for (const p of match.players) {
+    ctx.fillStyle = 'rgba(0,0,0,0.28)';
+    ctx.beginPath();
+    ctx.ellipse(p.x + 3, p.y + 7, p.r * 0.95, p.r * 0.62, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(0,0,0,0.32)';
+  ctx.beginPath();
+  ctx.ellipse(match.ball.x + 2, match.ball.y + 5, 9, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+export function drawPlayers(ctx, match) {
+  for (const p of match.players) {
+    if (p.y > FIELD.bottom + 40) continue;
+    drawPlayer(ctx, p);
+  }
+}
+
+function drawPlayer(ctx, p) {
+  const team = TEAMS[p.team];
+  const keeper = p.role === 'gk';
+  const base = keeper ? KEEPER_TINT[p.team] : team.color;
+  const dark = keeper ? team.dark : team.dark;
+
+  ctx.save();
+  ctx.translate(p.x, p.y);
+
+  // A keeper going full stretch gets arms, gloves and a body stretched along the
+  // dive; everyone else is a rounded shirt with a number.
+  const diving = p.dive > 0.02;
+  if (diving) {
+    drawDive(ctx, p, base, dark);
+  } else {
+    const rot = Math.atan2(p.vy, p.vx);
+    ctx.save();
+    ctx.rotate(rot);
+
+    const grad = ctx.createRadialGradient(-p.r * 0.35, -p.r * 0.45, 1, 0, 0, p.r * 1.12);
+    grad.addColorStop(0, lighten(base, 0.30));
+    grad.addColorStop(0.62, base);
+    grad.addColorStop(1, dark);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(6,14,20,0.85)';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.36)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, p.r - 4, Math.PI * 1.05, Math.PI * 1.62);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.font = `800 ${keeper ? 11 : 12}px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = keeper ? 'rgba(20,34,46,0.8)' : 'rgba(9,18,26,0.78)';
+    ctx.fillText(String(p.number), 0, 0.5);
+  }
+
+  if (p.pose === 'celebrate') {
+    ctx.strokeStyle = 'rgba(255,244,214,0.85)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, p.r + 5, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  if (p.controlled) {
+    // Selection ring and a small chevron above the shoulder.
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    ctx.arc(0, 0, p.r + 6.5, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#ffe9b6';
+    ctx.beginPath();
+    ctx.moveTo(0, -p.r - 13);
+    ctx.lineTo(-5, -p.r - 21);
+    ctx.lineTo(5, -p.r - 21);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+export function drawBall(ctx, match) {
+  const ball = match.ball;
+  const speed = Math.hypot(ball.vx, ball.vy);
+
+  // Trail: tapering ghosts behind a fast ball.
+  for (let i = 0; i < ball.trail.length; i++) {
+    const t = ball.trail[i];
+    const k = (i + 1) / ball.trail.length;
+    ctx.fillStyle = `rgba(255,255,255,${0.05 + 0.30 * k * (t.v ?? 0.6)})`;
+    ctx.beginPath();
+    ctx.arc(t.x, t.y, ball.r * (0.35 + 0.55 * k), 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.save();
+  ctx.translate(ball.x, ball.y);
+  const grad = ctx.createRadialGradient(-3, -4, 1, 0, 0, ball.r + 2);
+  grad.addColorStop(0, '#ffffff');
+  grad.addColorStop(0.55, '#f7f7f2');
+  grad.addColorStop(1, '#c9ccc2');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(0, 0, ball.r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(25,35,30,0.55)';
+  ctx.lineWidth = 1.4;
+  ctx.stroke();
+
+  // Seam: a short arc that rotates with the ball's travel.
+  ctx.rotate((ball.x + ball.y) * 0.02);
+  ctx.strokeStyle = 'rgba(40,52,46,0.42)';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.arc(0, 0, ball.r * 0.62, -0.9, 1.1);
+  ctx.stroke();
+  ctx.restore();
+
+  if (speed > 620) {
+    ctx.save();
+    ctx.globalAlpha = 0.22;
+    ctx.strokeStyle = '#fff8dc';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, ball.r + 4, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawDive(ctx, p, base, dark) {
+  const ang = p.diveAngle ?? 0;
+  const stretch = Math.min(1, p.dive);
+  ctx.save();
+  ctx.rotate(ang);
+
+  // Trailing boot.
+  ctx.strokeStyle = dark;
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-p.r * 0.9, p.r * 0.3);
+  ctx.lineTo(-p.r * (1.15 + 0.3 * stretch), p.r * 0.78);
+  ctx.stroke();
+
+  // Torso: an ellipse along the dive, lit from above.
+  const grad = ctx.createRadialGradient(-p.r * 0.3, -p.r * 0.3, 1, 0, 0, p.r * 1.3);
+  grad.addColorStop(0, lighten(base, 0.32));
+  grad.addColorStop(0.6, base);
+  grad.addColorStop(1, dark);
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, p.r * (1.05 + 0.3 * stretch), p.r * 0.82, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(6,14,20,0.85)';
+  ctx.lineWidth = 2.4;
+  ctx.stroke();
+
+  // Arms reaching, gloves on the end.
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = base;
+  ctx.lineWidth = 5.2;
+  ctx.beginPath();
+  ctx.moveTo(p.r * 0.7, -p.r * 0.18);
+  ctx.lineTo(p.r * 1.55, -p.r * 0.62);
+  ctx.moveTo(p.r * 0.7, p.r * 0.2);
+  ctx.lineTo(p.r * 1.5, p.r * 0.2);
+  ctx.stroke();
+
+  ctx.fillStyle = '#fff4d6';
+  for (const [gx, gy] of [[p.r * 1.68, -p.r * 0.68], [p.r * 1.6, p.r * 0.2]]) {
+    ctx.beginPath();
+    ctx.arc(gx, gy, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(9,18,26,0.6)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/** Mix a hex colour toward white; used for the lit side of a shirt. */function lighten(hex, amount) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  const mix = (c) => Math.round(c + (255 - c) * amount);
+  return `rgb(${mix(r)},${mix(g)},${mix(b)})`;
+}
