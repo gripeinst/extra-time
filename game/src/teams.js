@@ -141,15 +141,15 @@ function steerKeeper(match, p, dt) {
 
   let tx = lineX;
   let ty = clamp(ball.y * 0.72 + mouthMid * 0.28, MOUTH.top - 12, MOUTH.bottom + 12);
-  let speed = 168;
+  let speed = 158;
 
   if (threat) {
     // Narrow the angle, then rush the ball if it is close and slow.
     const towardBall = (ball.x - p.x) * (team.attack === 1 ? 1 : -1);
-    if (towardBall > 0 && towardBall < 130) {
+    if (towardBall > 0 && towardBall < 105) {
       tx = ball.x + (team.attack === 1 ? -18 : 18);
       ty = ball.y;
-      speed = 236;
+      speed = 208;
     }
     p.sprinting = true;
   }

@@ -126,7 +126,7 @@ export function kickBall(match, player, aimX, aimY) {
   const dy = aimY - ball.y;
   const len = Math.hypot(dx, dy) || 1;
   const dist = Math.min(560, Math.hypot(aimX - player.x, aimY - player.y));
-  const power = 240 + (dist / 560) * 660;
+  const power = 360 + (dist / 560) * 520;
   ball.vx = (dx / len) * power + player.vx * 0.35;
   ball.vy = (dy / len) * power + player.vy * 0.35;
   ball.lastTouch = player.team;
