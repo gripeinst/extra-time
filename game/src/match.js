@@ -70,6 +70,7 @@ export function resetKickoff(match, side = 'home', initial = false) {
         desiredVY: 0,
         pose: 'idle',
         dive: 0,
+        shotCool: 0,
         number: index === 0 ? 1 : index + 1,
       };
       match.players.push(p);
@@ -209,6 +210,7 @@ export function stepMatch(match, dt) {
 
   driveAI(match, dt);
   steerControlled(match, dt);
+  aiShots(match);
   integratePlayers(match, dt);
   carryAndKick(match, dt);
   stepBall(match, dt);
@@ -243,6 +245,7 @@ function steerControlled(match, dt) {
 
 function integratePlayers(match, dt) {
   for (const p of match.players) {
+    if (p.shotCool > 0) p.shotCool -= dt;
     if (p.stumble > 0) {
       p.stumble -= dt;
       p.desiredVX *= 0.35;
@@ -273,8 +276,38 @@ function dampPlayers(match, dt) {
   }
 }
 
-/** Dribble: the closest player in reach nudges the ball along; a fast ball bounces. */
-function carryAndKick(match, dt) {
+/**
+ * The AI's shot: a forward who has the ball within range of the goal drives it at
+ * the far corner. Without this the machine only ever knocked the ball around and
+ * never threatened, which made the whole match feel like a passing drill.
+ */
+function aiShots(match) {
+  const ball = match.ball;
+  for (const p of match.players) {
+    if (p.controlled || p.role === 'gk' || p.shotCool > 0) continue;
+    if (Math.hypot(ball.x - p.x, ball.y - p.y) > 26) continue;
+    const team = TEAMS[p.team];
+    const goalX = team.attack === 1 ? FIELD.right - 6 : FIELD.left + 6;
+    if (Math.abs(goalX - p.x) > 290) continue;
+
+    const cornerY = 375 + (p.y < 375 ? 56 : -56);
+    const dx = goalX - ball.x;
+    const dy = cornerY - ball.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const power = 540 + match.rng() * 150;
+    ball.vx = (dx / len) * power;
+    ball.vy = (dy / len) * power;
+    ball.lastTouch = p.team;
+    ball.ignoreId = p.id;
+    ball.ignoreT = 0.26;
+    p.shotCool = 1.8 + match.rng() * 1.6;
+    p.pose = 'kick';
+    p.kickT = 0.2;
+    match.stats.shots += 1;
+  }
+}
+
+/** Dribble: the closest player in reach nudges the ball along; a fast ball bounces. */function carryAndKick(match, dt) {
   const ball = match.ball;
   let carrier = null;
   let bestD = Infinity;

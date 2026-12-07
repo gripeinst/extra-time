@@ -161,48 +161,67 @@ function drawDive(ctx, p, base, dark) {
   ctx.save();
   ctx.rotate(ang);
 
-  // Trailing boot.
+  // Trailing boot and leg.
   ctx.strokeStyle = dark;
   ctx.lineWidth = 5;
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(-p.r * 0.9, p.r * 0.3);
-  ctx.lineTo(-p.r * (1.15 + 0.3 * stretch), p.r * 0.78);
+  ctx.moveTo(-p.r * 0.55, p.r * 0.34);
+  ctx.lineTo(-p.r * (1.2 + 0.3 * stretch), p.r * 0.82);
+  ctx.moveTo(-p.r * 0.55, -p.r * 0.2);
+  ctx.lineTo(-p.r * (1.05 + 0.2 * stretch), -p.r * 0.62);
   ctx.stroke();
 
   // Torso: an ellipse along the dive, lit from above.
-  const grad = ctx.createRadialGradient(-p.r * 0.3, -p.r * 0.3, 1, 0, 0, p.r * 1.3);
-  grad.addColorStop(0, lighten(base, 0.32));
+  const grad = ctx.createRadialGradient(-p.r * 0.3, -p.r * 0.3, 1, 0, 0, p.r * 1.35);
+  grad.addColorStop(0, lighten(base, 0.34));
   grad.addColorStop(0.6, base);
   grad.addColorStop(1, dark);
   ctx.fillStyle = grad;
   ctx.beginPath();
-  ctx.ellipse(0, 0, p.r * (1.05 + 0.3 * stretch), p.r * 0.82, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, p.r * (1.12 + 0.35 * stretch), p.r * 0.74, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = 'rgba(6,14,20,0.85)';
   ctx.lineWidth = 2.4;
   ctx.stroke();
 
+  // Shirt stripe, so the torso has a front and a back.
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-p.r * 0.5, 0);
+  ctx.lineTo(p.r * 0.55, 0);
+  ctx.stroke();
+
   // Arms reaching, gloves on the end.
   ctx.lineCap = 'round';
   ctx.strokeStyle = base;
-  ctx.lineWidth = 5.2;
+  ctx.lineWidth = 5.6;
   ctx.beginPath();
-  ctx.moveTo(p.r * 0.7, -p.r * 0.18);
-  ctx.lineTo(p.r * 1.55, -p.r * 0.62);
-  ctx.moveTo(p.r * 0.7, p.r * 0.2);
-  ctx.lineTo(p.r * 1.5, p.r * 0.2);
+  ctx.moveTo(p.r * 0.6, -p.r * 0.2);
+  ctx.lineTo(p.r * 1.7, -p.r * 0.7);
+  ctx.moveTo(p.r * 0.6, p.r * 0.22);
+  ctx.lineTo(p.r * 1.62, p.r * 0.26);
   ctx.stroke();
 
   ctx.fillStyle = '#fff4d6';
-  for (const [gx, gy] of [[p.r * 1.68, -p.r * 0.68], [p.r * 1.6, p.r * 0.2]]) {
+  for (const [gx, gy] of [[p.r * 1.84, -p.r * 0.76], [p.r * 1.74, p.r * 0.28]]) {
     ctx.beginPath();
-    ctx.arc(gx, gy, 4.2, 0, Math.PI * 2);
+    ctx.arc(gx, gy, 5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(9,18,26,0.6)';
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(9,18,26,0.65)';
+    ctx.lineWidth = 1.3;
     ctx.stroke();
   }
+
+  // Head at the leading shoulder, so the shape reads as a person, not a pill.
+  ctx.fillStyle = '#e8c49a';
+  ctx.beginPath();
+  ctx.arc(p.r * 0.8, -p.r * 0.52, 6, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(9,18,26,0.5)';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
   ctx.restore();
 }
 

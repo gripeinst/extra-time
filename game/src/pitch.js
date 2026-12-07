@@ -49,10 +49,10 @@ function paintStands(g, rng) {
   // Three tiers of terracing behind the touchlines, each a touch lighter than the
   // one above it, with a rail line between.
   const bands = [
-    { x: 0, y: 0, w: W, h: 100, base: '#0b1621' },
-    { x: 0, y: 650, w: W, h: 70, base: '#0b1621' },
-    { x: 0, y: 100, w: 60, h: 550, base: '#0c1824' },
-    { x: 1220, y: 100, w: 60, h: 550, base: '#0c1824' },
+    { x: 0, y: 0, w: W, h: 100, base: '#0e1b28' },
+    { x: 0, y: 650, w: W, h: 70, base: '#0e1b28' },
+    { x: 0, y: 100, w: 60, h: 550, base: '#0f1d2b' },
+    { x: 1220, y: 100, w: 60, h: 550, base: '#0f1d2b' },
   ];
   for (const b of bands) {
     const grad = g.createLinearGradient(b.x, b.y, b.x, b.y + b.h);
@@ -73,14 +73,14 @@ function paintStands(g, rng) {
   };
   for (let row = 0; row < 7; row++) {
     const y = 12 + row * 12.5;
-    for (let x = 8; x < W - 8; x += 7.5) {
-      if (rng() < 0.86) dot(x + range(rng, -2, 2), y + range(rng, -2.2, 2.2), range(rng, 1.6, 2.9));
+    for (let x = 8; x < W - 8; x += 7.2) {
+      if (rng() < 0.88) dot(x + range(rng, -2, 2), y + range(rng, -2.2, 2.2), range(rng, 2.0, 3.4));
     }
   }
   for (let row = 0; row < 4; row++) {
     const y = 664 + row * 12.5;
-    for (let x = 8; x < W - 8; x += 7.5) {
-      if (rng() < 0.8) dot(x + range(rng, -2, 2), y + range(rng, -2, 2), range(rng, 1.6, 2.7));
+    for (let x = 8; x < W - 8; x += 7.2) {
+      if (rng() < 0.82) dot(x + range(rng, -2, 2), y + range(rng, -2, 2), range(rng, 2.0, 3.2));
     }
   }
   for (const side of [0, 1]) {
@@ -88,7 +88,7 @@ function paintStands(g, rng) {
     for (let col = 0; col < 4; col++) {
       const x = x0 + col * 12.5;
       for (let y = 112; y < 646; y += 7.5) {
-        if (rng() < 0.74) dot(x + range(rng, -2, 2), y + range(rng, -2, 2), range(rng, 1.4, 2.6));
+        if (rng() < 0.76) dot(x + range(rng, -2, 2), y + range(rng, -2, 2), range(rng, 1.8, 2.9));
       }
     }
   }
@@ -119,34 +119,45 @@ function paintStands(g, rng) {
     g.stroke();
   }
 
-  // Advertising boards along the front of each stand.
+  // Advertising boards along the front of each stand: a dark panel with dim
+  // coloured blocks, so the touchline has a lit edge rather than a black gap.
   const board = (x, y, w, h) => {
     const grad = g.createLinearGradient(x, y, x, y + h);
-    grad.addColorStop(0, '#12222f');
+    grad.addColorStop(0, '#162936');
     grad.addColorStop(1, '#0a161f');
     g.fillStyle = grad;
     g.fillRect(x, y, w, h);
-    g.strokeStyle = 'rgba(190,220,235,0.10)';
+    if (w > 60) {
+      for (let i = 0; i * 46 < w - 8; i++) {
+        g.fillStyle = i % 3 === 0
+          ? 'rgba(244,166,58,0.16)'
+          : i % 3 === 1 ? 'rgba(47,90,168,0.20)' : 'rgba(238,246,238,0.05)';
+        g.fillRect(x + i * 46 + 3, y + 2, 40, h - 4);
+      }
+    }
+    g.strokeStyle = 'rgba(190,220,235,0.14)';
     g.lineWidth = 1;
     g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
   };
-  board(0, 92, W, 8);
-  board(0, 650, W, 8);
+  board(0, 92, W, 9);
+  board(0, 649, W, 9);
   board(52, 100, 8, 550);
   board(1220, 100, 8, 550);
 
   // Four lamp banks in the stands, warm and slightly blown out.
   for (const [lx, ly] of [[196, 26], [1084, 26], [196, 694], [1084, 694]]) {
-    const glow = g.createRadialGradient(lx, ly, 2, lx, ly, 96);
-    glow.addColorStop(0, 'rgba(255,244,214,0.42)');
-    glow.addColorStop(0.45, 'rgba(255,236,180,0.12)');
+    const glow = g.createRadialGradient(lx, ly, 2, lx, ly, 110);
+    glow.addColorStop(0, 'rgba(255,244,214,0.55)');
+    glow.addColorStop(0.45, 'rgba(255,236,180,0.16)');
     glow.addColorStop(1, 'rgba(255,236,180,0)');
     g.fillStyle = glow;
-    g.fillRect(lx - 100, ly - 96, 200, 192);
-    for (let i = 0; i < 7; i++) {
+    g.fillRect(lx - 116, ly - 110, 232, 220);
+    g.fillStyle = 'rgba(255,250,232,0.9)';
+    g.fillRect(lx - 40, ly - 8, 80, 2);
+    for (let i = 0; i < 8; i++) {
       g.fillStyle = i % 2 ? '#fff6da' : '#ffe9b4';
       g.beginPath();
-      g.ellipse(lx - 30 + i * 10, ly, 4.6, 3.4, 0, 0, Math.PI * 2);
+      g.ellipse(lx - 35 + i * 10, ly, 5.4, 4, 0, 0, Math.PI * 2);
       g.fill();
     }
   }

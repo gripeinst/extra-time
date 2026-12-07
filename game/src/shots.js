@@ -67,8 +67,8 @@ function stageGoal(match) {
   place(match, 'away', 4, 750, 292, 'idle');
   const keeper = place(match, 'away', 0, 1176, 356, 'dive');
   keeper.dive = 1;
-  keeper.diveAngle = -0.18;
-  keeper.vx = 90;
+  keeper.diveAngle = Math.PI - 0.10;
+  keeper.vx = -90;
   keeper.vy = 46;
 
   for (const p of match.players) p.controlled = false;
