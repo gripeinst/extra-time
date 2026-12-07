@@ -22,7 +22,7 @@ function stageCover(match) {
   match.score.home = 0;
   match.score.away = 0;
   match.mode = 'playing';
-  match.commentary = { text: 'Kick-off: HARBOUR in amber, FOUNDRY in navy', until: 3 };
+  match.commentary = { text: 'Kick-off at the Harbour cage — a full house under the lights', until: 3 };
   // A touch of life: the two centre forwards lean in over the spot.
   for (const p of match.players) {
     if (p.role === 'fwd') {

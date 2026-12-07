@@ -48,40 +48,66 @@ function drawPlayer(ctx, p) {
   ctx.translate(p.x, p.y);
 
   // A keeper going full stretch gets arms, gloves and a body stretched along the
-  // dive; everyone else is a rounded shirt with a number.
+  // dive; everyone else is seen from above: boots, shoulders, arms and a head.
   const diving = p.dive > 0.02;
   if (diving) {
     drawDive(ctx, p, base, dark);
   } else {
-    const rot = Math.atan2(p.vy, p.vx);
+    const moving = Math.hypot(p.vx, p.vy) > 25;
+    const facing = moving ? Math.atan2(p.vy, p.vx) : (team.attack === 1 ? 0 : Math.PI);
     ctx.save();
-    ctx.rotate(rot);
+    ctx.rotate(facing);
 
-    const grad = ctx.createRadialGradient(-p.r * 0.35, -p.r * 0.45, 1, 0, 0, p.r * 1.12);
-    grad.addColorStop(0, lighten(base, 0.30));
-    grad.addColorStop(0.62, base);
+    // Boots, stepping as they run.
+    const gait = moving ? Math.sin((p.x + p.y) * 0.22) * 3.5 : 0;
+    ctx.fillStyle = 'rgba(12,20,26,0.92)';
+    for (const [bx, by] of [[-p.r * 0.95 + gait, -p.r * 0.45], [-p.r * 0.95 - gait, p.r * 0.45]]) {
+      ctx.beginPath();
+      ctx.ellipse(bx, by, 4, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Shoulders: an oval wider across than front to back.
+    const grad = ctx.createRadialGradient(-p.r * 0.2, -p.r * 0.3, 1, 0, 0, p.r * 1.15);
+    grad.addColorStop(0, lighten(base, 0.34));
+    grad.addColorStop(0.58, base);
     grad.addColorStop(1, dark);
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, p.r * 0.7, p.r * 0.95, 0, 0, Math.PI * 2);
     ctx.fill();
-
     ctx.strokeStyle = 'rgba(6,14,20,0.85)';
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2;
     ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(255,255,255,0.36)';
-    ctx.lineWidth = 1.6;
+    // Arms, out from the shoulders; keepers wear gloves on the ends.
+    for (const side of [-1, 1]) {
+      ctx.strokeStyle = base;
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(p.r * 0.15, side * p.r * 0.8);
+      ctx.lineTo(p.r * 0.5, side * p.r * 1.3);
+      ctx.stroke();
+      ctx.fillStyle = keeper ? '#fff4d6' : '#e8c49a';
+      ctx.beginPath();
+      ctx.arc(p.r * 0.5, side * p.r * 1.3, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Head and hair.
+    ctx.fillStyle = '#e8c49a';
     ctx.beginPath();
-    ctx.arc(0, 0, p.r - 4, Math.PI * 1.05, Math.PI * 1.62);
+    ctx.arc(p.r * 0.92, 0, 5.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(9,18,26,0.45)';
+    ctx.lineWidth = 1;
     ctx.stroke();
+    ctx.fillStyle = 'rgba(22,28,32,0.9)';
+    ctx.beginPath();
+    ctx.arc(p.r * 0.82, 0, 5, Math.PI * 0.55, Math.PI * 1.45);
+    ctx.fill();
     ctx.restore();
-
-    ctx.font = `800 ${keeper ? 11 : 12}px ${FONT}`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = keeper ? 'rgba(20,34,46,0.8)' : 'rgba(9,18,26,0.78)';
-    ctx.fillText(String(p.number), 0, 0.5);
   }
 
   if (p.pose === 'celebrate') {
@@ -144,12 +170,15 @@ export function drawBall(ctx, match) {
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
-  // Seam: a short arc that rotates with the ball's travel.
+  // Seams: two short arcs that rotate with the ball's travel.
   ctx.rotate((ball.x + ball.y) * 0.02);
-  ctx.strokeStyle = 'rgba(40,52,46,0.42)';
-  ctx.lineWidth = 1.1;
+  ctx.strokeStyle = 'rgba(40,52,46,0.5)';
+  ctx.lineWidth = 1.2;
   ctx.beginPath();
   ctx.arc(0, 0, r * 0.62, -0.9, 1.1);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.34, Math.PI * 0.7, Math.PI * 1.9);
   ctx.stroke();
   ctx.restore();
 
