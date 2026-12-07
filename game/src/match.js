@@ -332,6 +332,29 @@ function aiShots(match) {
     ball.vx = carrier.vx * 1.05 + nx * 34;
     ball.vy = carrier.vy * 1.05 + ny * 34;
     ball.lastTouch = carrier.team;
+
+    // Keepers do not dribble out: after a moment they boot it upfield.
+    if (carrier.role === 'gk') {
+      carrier.holdT = (carrier.holdT ?? 0) + dt;
+      if (carrier.holdT > 0.7) {
+        carrier.holdT = 0;
+        const dir = TEAMS[carrier.team].attack;
+        const targetX = CENTRE.x + dir * 260;
+        const targetY = 200 + match.rng() * 350;
+        const dx = targetX - ball.x;
+        const dy = targetY - ball.y;
+        const len = Math.hypot(dx, dy) || 1;
+        ball.vx = (dx / len) * 640;
+        ball.vy = (dy / len) * 640;
+        ball.ignoreId = carrier.id;
+        ball.ignoreT = 0.3;
+        carrier.pose = 'kick';
+        carrier.kickT = 0.25;
+        say(match, `${TEAMS[carrier.team].name} clear their lines`, 1.8);
+      }
+    } else {
+      carrier.holdT = 0;
+    }
   } else if (bestD < reach + 2) {
     // Ball fired into a body: deflect it away.
     const nx = (ball.x - carrier.x) / (bestD || 1);
