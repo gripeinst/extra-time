@@ -149,6 +149,47 @@ export function drawControls(ctx, match) {
   ctx.restore();
 }
 
+/** A soft aim line and reticle from the ball to the cursor, so kicks are legible. */
+export function drawAim(ctx, match, pointer) {
+  if (!pointer || !pointer.inside) return;
+  const p = match.players.find((pl) => pl.id === match.controlledId);
+  if (!p) return;
+  const ball = match.ball;
+  ctx.save();
+  const dx = pointer.x - ball.x;
+  const dy = pointer.y - ball.y;
+  const d = Math.hypot(dx, dy) || 1;
+  const reach = Math.min(d, 560);
+  const ex = ball.x + (dx / d) * reach;
+  const ey = ball.y + (dy / d) * reach;
+  ctx.setLineDash([6, 8]);
+  ctx.strokeStyle = 'rgba(255,244,214,0.22)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(ball.x, ball.y);
+  ctx.lineTo(ex, ey);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.strokeStyle = Math.hypot(pointer.x - p.x, pointer.y - p.y) < 560
+    ? 'rgba(255,244,214,0.55)' : 'rgba(255,255,255,0.25)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(pointer.x, pointer.y, 9, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(pointer.x - 14, pointer.y);
+  ctx.lineTo(pointer.x - 5, pointer.y);
+  ctx.moveTo(pointer.x + 5, pointer.y);
+  ctx.lineTo(pointer.x + 14, pointer.y);
+  ctx.moveTo(pointer.x, pointer.y - 14);
+  ctx.lineTo(pointer.x, pointer.y - 5);
+  ctx.moveTo(pointer.x, pointer.y + 5);
+  ctx.lineTo(pointer.x, pointer.y + 14);
+  ctx.stroke();
+  ctx.restore();
+}
+
 export function drawTitleCard(ctx, time) {
   ctx.save();
   ctx.fillStyle = 'rgba(4,10,16,0.58)';

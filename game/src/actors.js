@@ -17,11 +17,18 @@ export function drawShadows(ctx, match) {
     ctx.ellipse(p.x + 3, p.y + 7, p.r * 0.95, p.r * 0.62, 0, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.fillStyle = 'rgba(0,0,0,0.32)';
+  const loft = ballLoft(match.ball);
+  ctx.fillStyle = `rgba(0,0,0,${0.32 - loft * 0.12})`;
   ctx.beginPath();
-  ctx.ellipse(match.ball.x + 2, match.ball.y + 5, 9, 6, 0, 0, Math.PI * 2);
+  ctx.ellipse(match.ball.x + 2, match.ball.y + 5 + loft * 9, 9 - loft * 1.5, 6 - loft * 1.2, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
+}
+
+/** 0 to 1: how high a struck ball is drawn, so a hard shot reads as lifting. */
+export function ballLoft(ball) {
+  const speed = Math.hypot(ball.vx, ball.vy);
+  return Math.max(0, Math.min(1, (speed - 380) / 520));
 }
 
 export function drawPlayers(ctx, match) {
@@ -109,29 +116,32 @@ function drawPlayer(ctx, p) {
 export function drawBall(ctx, match) {
   const ball = match.ball;
   const speed = Math.hypot(ball.vx, ball.vy);
+  const loft = ballLoft(ball);
+  const r = ball.r * (1 + loft * 0.22);
+  const lift = loft * 5;
 
   // Trail: tapering ghosts behind a fast ball.
   for (let i = 0; i < ball.trail.length; i++) {
     const t = ball.trail[i];
     const k = (i + 1) / ball.trail.length;
-    ctx.fillStyle = `rgba(255,255,255,${0.05 + 0.30 * k * (t.v ?? 0.6)})`;
+    ctx.fillStyle = `rgba(255,255,255,${0.10 + 0.42 * k * (t.v ?? 0.6)})`;
     ctx.beginPath();
-    ctx.arc(t.x, t.y, ball.r * (0.35 + 0.55 * k), 0, Math.PI * 2);
+    ctx.arc(t.x, t.y, ball.r * (0.4 + 0.62 * k), 0, Math.PI * 2);
     ctx.fill();
   }
 
   ctx.save();
-  ctx.translate(ball.x, ball.y);
-  const grad = ctx.createRadialGradient(-3, -4, 1, 0, 0, ball.r + 2);
+  ctx.translate(ball.x, ball.y - lift);
+  const grad = ctx.createRadialGradient(-3, -4, 1, 0, 0, r + 2);
   grad.addColorStop(0, '#ffffff');
   grad.addColorStop(0.55, '#f7f7f2');
   grad.addColorStop(1, '#c9ccc2');
   ctx.fillStyle = grad;
   ctx.beginPath();
-  ctx.arc(0, 0, ball.r, 0, Math.PI * 2);
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(25,35,30,0.55)';
-  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = 'rgba(25,35,30,0.6)';
+  ctx.lineWidth = 1.5;
   ctx.stroke();
 
   // Seam: a short arc that rotates with the ball's travel.
@@ -139,7 +149,7 @@ export function drawBall(ctx, match) {
   ctx.strokeStyle = 'rgba(40,52,46,0.42)';
   ctx.lineWidth = 1.1;
   ctx.beginPath();
-  ctx.arc(0, 0, ball.r * 0.62, -0.9, 1.1);
+  ctx.arc(0, 0, r * 0.62, -0.9, 1.1);
   ctx.stroke();
   ctx.restore();
 
@@ -149,7 +159,7 @@ export function drawBall(ctx, match) {
     ctx.strokeStyle = '#fff8dc';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(ball.x, ball.y, ball.r + 4, 0, Math.PI * 2);
+    ctx.arc(ball.x, ball.y - lift, r + 4, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
   }

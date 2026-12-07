@@ -8,7 +8,7 @@ import { drawShadows, drawPlayers, drawBall } from './actors.js';
 import { stageShot } from './shots.js';
 import {
   drawScoreboard, drawClock, drawCommentary, drawControls,
-  drawTitleCard, drawFullTime, drawGoalFlash,
+  drawTitleCard, drawFullTime, drawGoalFlash, drawAim,
 } from './ui.js';
 
 const W = 1280;
@@ -101,14 +101,23 @@ function bindInput() {
   });
   window.addEventListener('pointerdown', (e) => {
     e.preventDefault();
+    const aim = toStage(e.clientX, e.clientY);
+    if (game.pointer) { game.pointer.x = aim.x; game.pointer.y = aim.y; game.pointer.inside = true; }
     if (game.screen === 'title') { startMatch(); return; }
     if (game.screen !== 'playing') return;
-    const aim = toStage(e.clientX, e.clientY);
     kickBall(game.match, controlledPlayer(game.match), aim.x, aim.y);
   });
+  window.addEventListener('pointermove', (e) => {
+    const aim = toStage(e.clientX, e.clientY);
+    game.pointer.x = aim.x;
+    game.pointer.y = aim.y;
+    game.pointer.inside = true;
+  });
+  window.addEventListener('pointerleave', () => { game.pointer.inside = false; });
   window.addEventListener('contextmenu', (e) => e.preventDefault());
 
   game.keys = keys;
+  game.pointer = { x: 640, y: 360, inside: false };
 }
 
 function toStage(clientX, clientY) {
@@ -190,6 +199,7 @@ function render(time) {
   drawPlayers(ctx, match);
   drawBall(ctx, match);
   drawVignette(ctx);
+  if (game.screen === 'playing') drawAim(ctx, match, game.pointer);
 
   if (game.screen === 'fulltime') drawFullTime(ctx, match);
 
