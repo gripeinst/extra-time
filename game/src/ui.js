@@ -162,20 +162,34 @@ export function drawAim(ctx, match, pointer) {
   const reach = Math.min(d, 560);
   const ex = ball.x + (dx / d) * reach;
   const ey = ball.y + (dy / d) * reach;
+  // A teammate under the cursor is the pass target: ring him and lead the line to him.
+  const mate = match.players.find((pl) => pl.team === p.team && pl.id !== p.id
+    && Math.hypot(pl.x - pointer.x, pl.y - pointer.y) < 30);
+  const goalX = mate ? mate.x : ex;
+  const goalY = mate ? mate.y : ey;
+
   ctx.setLineDash([6, 8]);
-  ctx.strokeStyle = 'rgba(255,244,214,0.22)';
-  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = mate ? 'rgba(127,214,164,0.55)' : 'rgba(255,244,214,0.22)';
+  ctx.lineWidth = mate ? 2 : 1.6;
   ctx.beginPath();
   ctx.moveTo(ball.x, ball.y);
-  ctx.lineTo(ex, ey);
+  ctx.lineTo(goalX, goalY);
   ctx.stroke();
   ctx.setLineDash([]);
 
-  ctx.strokeStyle = Math.hypot(pointer.x - p.x, pointer.y - p.y) < 560
-    ? 'rgba(255,244,214,0.55)' : 'rgba(255,255,255,0.25)';
+  if (mate) {
+    ctx.strokeStyle = 'rgba(127,214,164,0.85)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(mate.x, mate.y, mate.r + 7, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  const reachK = Math.min(1, Math.hypot(pointer.x - p.x, pointer.y - p.y) / 560);
+  ctx.strokeStyle = 'rgba(255,244,214,0.55)';
   ctx.lineWidth = 1.6;
   ctx.beginPath();
-  ctx.arc(pointer.x, pointer.y, 9, 0, Math.PI * 2);
+  ctx.arc(pointer.x, pointer.y, 7 + reachK * 7, 0, Math.PI * 2);
   ctx.stroke();
   ctx.beginPath();
   ctx.moveTo(pointer.x - 14, pointer.y);

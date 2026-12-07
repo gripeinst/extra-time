@@ -24,6 +24,7 @@ export function createMatch(seed = 7) {
     pause: 0,
     tackle: 0,
     kickCool: 0,
+    saveCool: 0,
     shotTimer: 0,
     stats: { shots: 0, tackles: 0, saves: 0 },
     input: { up: false, down: false, left: false, right: false, sprint: false },
@@ -195,6 +196,7 @@ export function stepMatch(match, dt) {
 
   match.tackle = Math.max(0, match.tackle - dt);
   match.kickCool = Math.max(0, match.kickCool - dt);
+  match.saveCool = Math.max(0, match.saveCool - dt);
   match.shotTimer = Math.max(0, match.shotTimer - dt);
 
   if (match.pause > 0) {
@@ -336,10 +338,16 @@ function aiShots(match) {
     const ny = (ball.y - carrier.y) / (bestD || 1);
     const dot = ball.vx * nx + ball.vy * ny;
     if (dot < 0) {
+      const incoming = Math.hypot(ball.vx, ball.vy);
       ball.vx -= 1.6 * dot * nx;
       ball.vy -= 1.6 * dot * ny;
       ball.vx *= 0.72;
       ball.vy *= 0.72;
+      if (carrier.role === 'gk' && incoming > 420 && match.saveCool <= 0) {
+        match.saveCool = 4;
+        match.stats.saves += 1;
+        say(match, `A fine save from the ${TEAMS[carrier.team].name} keeper!`, 2.4);
+      }
     }
   }
 }
