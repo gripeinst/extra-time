@@ -8,7 +8,7 @@ import { TEAMS, FORMATION, anchorFor, driveAI, nearestToBall, carrierOf } from '
 
 export { FIELD, MOUTH, MATCH_SECONDS, CLOCK_SCALE };
 const PLAYER_R = 15;
-const BALL_R = 9;
+const BALL_R = 10;
 
 export function createMatch(seed = 7) {
   const match = {

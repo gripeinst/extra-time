@@ -176,6 +176,16 @@ export function drawBall(ctx, match) {
     ctx.fill();
   }
 
+  // A soft halo so the ball stays the first thing the eye finds, even shrunk.
+  const halo = ctx.createRadialGradient(ball.x, ball.y - lift, r * 0.6, ball.x, ball.y - lift, r * 3);
+  halo.addColorStop(0, 'rgba(255,255,240,0.34)');
+  halo.addColorStop(0.55, 'rgba(255,255,240,0.12)');
+  halo.addColorStop(1, 'rgba(255,255,240,0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(ball.x, ball.y - lift, r * 3, 0, Math.PI * 2);
+  ctx.fill();
+
   // Its shadow, dropped a little further as the ball rises.
   ctx.fillStyle = 'rgba(0,0,0,0.30)';
   ctx.beginPath();
