@@ -42,7 +42,7 @@ function drawPlayer(ctx, p) {
   const team = TEAMS[p.team];
   const keeper = p.role === 'gk';
   const base = keeper ? KEEPER_TINT[p.team] : team.color;
-  const dark = keeper ? team.dark : team.dark;
+  const dark = team.dark;
 
   ctx.save();
   ctx.translate(p.x, p.y);

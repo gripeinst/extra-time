@@ -62,7 +62,6 @@ export function driveAI(match, dt) {
 
   for (const teamKey of ['home', 'away']) {
     const mates = match.players.filter((p) => p.team === teamKey);
-    const controlled = mates.find((p) => p.controlled);
     const keeper = mates.find((p) => p.role === 'gk');
     const chaser = nearestToBall(match, teamKey, false);
     const others = mates
@@ -108,7 +107,6 @@ export function driveAI(match, dt) {
         }
       }
 
-      if (p === controlled) continue;
       const dst = Math.hypot(tx - p.x, ty - p.y);
       if (dst < 6) { p.desiredVX = 0; p.desiredVY = 0; continue; }
       const k = Math.min(1, dst / 46);

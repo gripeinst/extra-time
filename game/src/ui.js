@@ -306,4 +306,3 @@ export function drawGoalFlash(ctx, match) {
   ctx.restore();
 }
 
-export { COLORS };
