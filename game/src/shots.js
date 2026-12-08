@@ -16,61 +16,83 @@ export function stageShot(name, seed = 7) {
   return match;
 }
 
+// A passing move down the right: the ball has just left the passer's boot, the
+// winger is running onto it, and the aim line shows the pass being played.
 function stageCover(match) {
   resetKickoff(match, 'home', true);
-  match.elapsed = 0;
-  match.score.home = 0;
-  match.score.away = 0;
+  match.elapsed = 68.4;
+  match.score.home = 2;
+  match.score.away = 1;
   match.mode = 'playing';
-  match.commentary = { text: 'Kick-off at the Harbour cage — a full house under the lights', until: 3 };
-  // A touch of life: the two centre forwards lean in over the spot.
-  for (const p of match.players) {
-    if (p.role === 'fwd') {
-      const dir = TEAMS[p.team].attack;
-      p.x += dir * 10;
-      p.y += p.slot.y < 375 ? -8 : 8;
-      p.pose = 'idle';
-    }
-  }
+  match.commentary = { text: 'Harbour switch it right — Marsh is away down the flank', until: 99 };
+  match.stats = { shots: 7, tackles: 5, saves: 3 };
+
+  const ball = match.ball;
+  ball.x = 744;
+  ball.y = 272;
+  ball.vx = 430;
+  ball.vy = -118;
+  ball.lastTouch = 'home';
+  ball.trail = flightTrail(744, 272, 58, 34, 15);
+
+  const passer = place(match, 'home', 4, 700, 320, 'kick');
+  passer.stamina = 0.58;
+  passer.vx = 160;
+  passer.vy = -40;
+  passer.controlled = true;
+  match.controlledId = passer.id;
+
+  const winger = place(match, 'home', 2, 944, 216, 'idle');
+  winger.vx = 210;
+  winger.vy = -18;
+  winger.stamina = 0.34;
+
+  place(match, 'home', 3, 690, 470, 'idle').vx = 130;
+  place(match, 'home', 1, 452, 334, 'idle');
+  place(match, 'home', 0, 118, 366, 'idle');
+  place(match, 'away', 1, 1046, 330, 'idle').vx = -70;
+  place(match, 'away', 2, 998, 472, 'idle').vx = -50;
+  place(match, 'away', 3, 996, 246, 'idle').vx = -110;
+  place(match, 'away', 4, 786, 372, 'idle').vx = -120;
+  place(match, 'away', 0, 1180, 356, 'idle');
+
+  match.ref = { x: 892, y: 566, vx: -40, vy: 0 };
+  match.aim = { x: winger.x + 26, y: winger.y + 4, inside: true };
 }
 
+// The ball in the net: a shot from distance has beaten the keeper, the crowd is
+// up and the goal flash is on screen.
 function stageGoal(match) {
-  match.elapsed = 37.2;
+  match.elapsed = 41.2;
   match.score.home = 1;
   match.score.away = 0;
   match.mode = 'playing';
-  match.commentary = { text: 'A shot from distance!', until: 99 };
+  match.flash = { text: 'GOAL!', team: 'home', until: 42.6 };
+  match.commentary = { text: 'GOAL! HARBOUR lead — a shot from distance', until: 99 };
+  match.stats = { shots: 5, tackles: 3, saves: 2 };
 
   const ball = match.ball;
-  ball.x = 1032;
-  ball.y = 348;
-  ball.vx = 690;
-  ball.vy = -18;
+  ball.x = 1228;
+  ball.y = 366;
+  ball.vx = 70;
+  ball.vy = 0;
   ball.lastTouch = 'home';
-  ball.trail = [];
-  for (let i = 0; i < 16; i++) {
-    const k = i / 15;
-    ball.trail.push({
-      x: 1032 - (1 - k) * 210,
-      y: 348 + (1 - k) * 42,
-      v: 0.45 + 0.55 * k,
-    });
-  }
+  ball.trail = flightTrail(1228, 366, 300, -14, 18);
 
-  place(match, 'home', 4, 930, 366, 'kick');
-  place(match, 'home', 3, 872, 286, 'idle');
-  place(match, 'home', 1, 760, 470, 'idle');
-  place(match, 'home', 2, 690, 300, 'idle');
-  place(match, 'away', 1, 1064, 300, 'idle');
-  place(match, 'away', 2, 1076, 442, 'idle');
-  place(match, 'away', 3, 812, 410, 'idle');
-  place(match, 'away', 4, 750, 292, 'idle');
-  const keeper = place(match, 'away', 0, 1176, 356, 'dive');
+  place(match, 'home', 4, 902, 338, 'celebrate');
+  place(match, 'home', 3, 846, 292, 'celebrate');
+  place(match, 'home', 1, 742, 462, 'idle').vx = 90;
+  place(match, 'home', 2, 688, 288, 'idle');
+  place(match, 'home', 0, 120, 366, 'idle');
+  place(match, 'away', 1, 1034, 300, 'idle');
+  place(match, 'away', 2, 1052, 444, 'idle');
+  place(match, 'away', 3, 812, 408, 'idle');
+  place(match, 'away', 4, 760, 282, 'idle');
+  const keeper = place(match, 'away', 0, 1198, 432, 'dive');
   keeper.dive = 1;
-  keeper.diveAngle = Math.PI - 0.10;
-  keeper.vx = -90;
-  keeper.vy = 46;
+  keeper.diveAngle = Math.PI - 0.42;
 
+  match.ref = { x: 860, y: 520, vx: -30, vy: 0 };
   for (const p of match.players) p.controlled = false;
 }
 
@@ -97,7 +119,22 @@ function stageFullTime(match) {
   ball.vy = 0;
   ball.trail = [];
   match.flash = null;
+  match.ref = { x: 640, y: 512, vx: 0, vy: 0 };
   for (const p of match.players) p.controlled = false;
+}
+
+// Ghosts behind a ball that has travelled back along (dx, dy) from (x, y).
+function flightTrail(x, y, dx, dy, n) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const k = i / (n - 1);
+    out.push({
+      x: x - dx * (1 - k),
+      y: y - dy * (1 - k),
+      v: 0.35 + 0.6 * k,
+    });
+  }
+  return out;
 }
 
 function place(match, team, index, x, y, pose) {

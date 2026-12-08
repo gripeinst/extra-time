@@ -200,7 +200,7 @@ function render(time) {
   drawPlayers(ctx, match);
   drawBall(ctx, match);
   drawVignette(ctx);
-  if (game.screen === 'playing') drawAim(ctx, match, game.pointer);
+  if (game.screen === 'playing') drawAim(ctx, match, game.pointer ?? match.aim);
 
   if (game.screen === 'fulltime') drawFullTime(ctx, match);
 

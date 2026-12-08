@@ -107,6 +107,26 @@ function drawPlayer(ctx, p) {
     ctx.beginPath();
     ctx.arc(p.r * 0.82, 0, 5, Math.PI * 0.55, Math.PI * 1.45);
     ctx.fill();
+
+    if (p.pose === 'kick') {
+      // The striking leg swung through the ball, with a pale arc of the swing.
+      ctx.strokeStyle = '#e8c49a';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(p.r * 0.55, p.r * 0.34);
+      ctx.lineTo(p.r * 1.32, p.r * 0.12);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(12,20,26,0.95)';
+      ctx.beginPath();
+      ctx.ellipse(p.r * 1.5, p.r * 0.08, 5.2, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,244,214,0.4)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(p.r * 0.4, p.r * 0.2, p.r * 1.15, -1.0, 0.55);
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
