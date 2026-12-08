@@ -176,6 +176,12 @@ export function drawBall(ctx, match) {
     ctx.fill();
   }
 
+  // Its shadow, dropped a little further as the ball rises.
+  ctx.fillStyle = 'rgba(0,0,0,0.30)';
+  ctx.beginPath();
+  ctx.ellipse(ball.x + 2, ball.y + 3 + lift * 0.6, r * 1.05, r * 0.8, 0, 0, Math.PI * 2);
+  ctx.fill();
+
   ctx.save();
   ctx.translate(ball.x, ball.y - lift);
   const grad = ctx.createRadialGradient(-3, -4, 1, 0, 0, r + 2);
