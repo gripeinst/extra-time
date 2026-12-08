@@ -19,6 +19,7 @@ export function createMatch(seed = 7) {
     score: { home: 0, away: 0 },
     players: [],
     ball: { x: CENTRE.x, y: CENTRE.y, vx: 0, vy: 0, r: BALL_R, trail: [], lastTouch: null, ignoreId: null, ignoreT: 0 },
+    ref: { x: 500, y: 470, vx: 0, vy: 0 },
     commentary: { text: 'Kick-off at the Harbour cage', until: 3 },
     flash: null,
     pause: 0,
@@ -193,6 +194,7 @@ export function stepMatch(match, dt) {
     say(match, 'FULL TIME at the Harbour cage', 999);
     return;
   }
+  stepReferee(match, dt);
 
   match.tackle = Math.max(0, match.tackle - dt);
   match.kickCool = Math.max(0, match.kickCool - dt);
@@ -266,6 +268,26 @@ function integratePlayers(match, dt) {
     }
     if (!p.sprinting) p.stamina = Math.min(1, p.stamina + 0.06 * dt);
   }
+}
+
+/** The referee keeps a stride off the play, always inside the cage. */
+function stepReferee(match, dt) {
+  const ref = match.ref;
+  const ball = match.ball;
+  const tx = Math.max(FIELD.left + 40, Math.min(FIELD.right - 40, ball.x - 90));
+  const ty = Math.max(FIELD.top + 40, Math.min(FIELD.bottom - 40, ball.y + 85));
+  const dx = tx - ref.x;
+  const dy = ty - ref.y;
+  const d = Math.hypot(dx, dy);
+  if (d > 12) {
+    ref.vx += ((dx / d) * 155 - ref.vx) * Math.min(1, dt * 5);
+    ref.vy += ((dy / d) * 155 - ref.vy) * Math.min(1, dt * 5);
+  } else {
+    ref.vx *= 0.9;
+    ref.vy *= 0.9;
+  }
+  ref.x += ref.vx * dt;
+  ref.y += ref.vy * dt;
 }
 
 function dampPlayers(match, dt) {

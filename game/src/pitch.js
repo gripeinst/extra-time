@@ -307,6 +307,27 @@ function paintMarkings(g) {
   for (const [cx, cy, a] of [[left, top, 0], [right, top, Math.PI / 2], [right, bottom, Math.PI], [left, bottom, -Math.PI / 2]]) {
     line(g, (p) => p.arc(cx, cy, 16, a, a + Math.PI / 2), 2.2);
   }
+
+  // Corner flags: a pole and a small pennant at each corner.
+  const flagColours = ['#f4a63a', '#2f5aa8', '#f4a63a', '#2f5aa8'];
+  const corners = [[left, top, 1], [right, top, -1], [right, bottom, -1], [left, bottom, 1]];
+  corners.forEach(([cx, cy, dx], i) => {
+    g.save();
+    g.strokeStyle = 'rgba(238,246,238,0.7)';
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.moveTo(cx, cy);
+    g.lineTo(cx, cy - 13);
+    g.stroke();
+    g.fillStyle = flagColours[i];
+    g.beginPath();
+    g.moveTo(cx, cy - 13);
+    g.lineTo(cx + dx * 10, cy - 10);
+    g.lineTo(cx, cy - 6.5);
+    g.closePath();
+    g.fill();
+    g.restore();
+  });
 }
 
 function paintGoals(g, rng) {

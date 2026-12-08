@@ -4,7 +4,7 @@
 
 import { createMatch, stepMatch, kickBall, tackleBall, controlledPlayer, say, matchClock } from './match.js';
 import { createPitchLayer, drawLightPools, drawVignette, drawCrowdCheer } from './pitch.js';
-import { drawShadows, drawPlayers, drawBall } from './actors.js';
+import { drawShadows, drawPlayers, drawBall, drawReferee } from './actors.js';
 import { stageShot } from './shots.js';
 import {
   drawScoreboard, drawClock, drawCommentary, drawControls,
@@ -196,6 +196,7 @@ function render(time) {
     drawCrowdCheer(ctx, time, Math.min(1, left / 1.6));
   }
   drawShadows(ctx, match);
+  drawReferee(ctx, match);
   drawPlayers(ctx, match);
   drawBall(ctx, match);
   drawVignette(ctx);

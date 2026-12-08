@@ -264,6 +264,64 @@ function drawDive(ctx, p, base, dark) {
   ctx.restore();
 }
 
+/** The referee in black, a stride off the play, with a pale collar. */
+export function drawReferee(ctx, match) {
+  const r = match.ref;
+  if (!r) return;
+  const moving = Math.hypot(r.vx, r.vy) > 20;
+  const facing = moving ? Math.atan2(r.vy, r.vx) : Math.PI / 2;
+
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.beginPath();
+  ctx.ellipse(r.x + 3, r.y + 7, 14, 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.translate(r.x, r.y);
+  ctx.rotate(facing);
+
+  const gait = moving ? Math.sin((r.x + r.y) * 0.22) * 3.5 : 0;
+  ctx.fillStyle = 'rgba(10,16,22,0.95)';
+  for (const [bx, by] of [[-14 + gait, -6], [-14 - gait, 6]]) {
+    ctx.beginPath();
+    ctx.ellipse(bx, by, 4, 2.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const grad = ctx.createRadialGradient(-3, -4, 1, 0, 0, 16);
+  grad.addColorStop(0, '#3a424b');
+  grad.addColorStop(0.55, '#1a2027');
+  grad.addColorStop(1, '#0a0f14');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 10.5, 14.2, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(238,246,238,0.5)';
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+
+  // Collar and a hint of the whistle arm.
+  ctx.strokeStyle = 'rgba(238,246,238,0.75)';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(7, -4);
+  ctx.lineTo(7, 4);
+  ctx.stroke();
+
+  ctx.fillStyle = '#e8c49a';
+  ctx.beginPath();
+  ctx.arc(13.8, 0, 5.2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(9,18,26,0.5)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(22,28,32,0.92)';
+  ctx.beginPath();
+  ctx.arc(12.6, 0, 5, Math.PI * 0.55, Math.PI * 1.45);
+  ctx.fill();
+  ctx.restore();
+}
+
 /** Mix a hex colour toward white; used for the lit side of a shirt. */function lighten(hex, amount) {
   const n = parseInt(hex.slice(1), 16);
   const r = (n >> 16) & 255;
