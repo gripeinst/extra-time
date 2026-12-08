@@ -393,12 +393,12 @@ export function drawVignette(ctx) {
 export function drawCrowdCheer(ctx, time, intensity) {
   if (intensity <= 0) return;
   ctx.save();
-  const wash = ctx.createLinearGradient(0, 0, 0, 110);
-  wash.addColorStop(0, `rgba(255,206,120,${0.16 * intensity})`);
+  const wash = ctx.createLinearGradient(0, 0, 0, 120);
+  wash.addColorStop(0, `rgba(255,206,120,${0.22 * intensity})`);
   wash.addColorStop(1, 'rgba(255,206,120,0)');
   ctx.fillStyle = wash;
-  ctx.fillRect(0, 0, W, 120);
-  ctx.globalAlpha = 0.85 * intensity;
+  ctx.fillRect(0, 0, W, 130);
+  ctx.globalAlpha = 0.95 * intensity;
   for (let i = 0; i < 64; i++) {
     const x = 12 + ((i * 41.3) % 1256);
     const row = i % 7;
