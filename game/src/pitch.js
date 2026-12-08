@@ -46,10 +46,8 @@ function paintStands(g, rng) {
   g.fillStyle = COLORS.night;
   g.fillRect(0, 0, W, H);
 
-  // Three tiers of terracing behind the touchlines, each a touch lighter than the
-  // one above it, with a rail line between.
+  // Three tiers of terracing behind the touchlines, with a rail line between.
   const bands = [
-    { x: 0, y: 0, w: W, h: 100, base: '#0e1b28' },
     { x: 0, y: 650, w: W, h: 70, base: '#0e1b28' },
     { x: 0, y: 100, w: 60, h: 550, base: '#0f1d2b' },
     { x: 1220, y: 100, w: 60, h: 550, base: '#0f1d2b' },
@@ -63,6 +61,65 @@ function paintStands(g, rng) {
     g.fillRect(b.x, b.y, b.w, b.h);
   }
 
+  // Night sky over the far stand, with the harbour beyond it: cranes, containers
+  // and a moored ship, all a shade darker than the sky.
+  const sky = g.createLinearGradient(0, 0, 0, 100);
+  sky.addColorStop(0, '#040b14');
+  sky.addColorStop(0.5, '#081521');
+  sky.addColorStop(1, '#0b1a26');
+  g.fillStyle = sky;
+  g.fillRect(0, 0, W, 100);
+  for (let i = 0; i < 90; i++) {
+    g.fillStyle = `rgba(206,226,255,${0.10 + rng() * 0.35})`;
+    g.fillRect(range(rng, 0, W), range(rng, 2, 34), 1, 1);
+  }
+
+  const SIL = '#07111a';
+  // Containers stacked along the quay.
+  for (let x = -10; x < W; x += range(rng, 22, 40)) {
+    const h = range(rng, 8, 16);
+    const w = range(rng, 20, 32);
+    g.fillStyle = rng() < 0.18 ? 'rgba(150,84,36,0.55)' : SIL;
+    g.fillRect(x, 56 - h, w, h);
+    g.fillStyle = 'rgba(255,255,255,0.05)';
+    g.fillRect(x + 1, 56 - h + 1, w - 2, 1);
+  }
+  // Warehouses.
+  for (const [x, w, h] of [[40, 120, 18], [430, 150, 14], [880, 130, 17]]) {
+    g.fillStyle = SIL;
+    g.fillRect(x, 56 - h, w, h);
+    g.beginPath();
+    g.moveTo(x, 56 - h);
+    g.lineTo(x + w / 2, 56 - h - 8);
+    g.lineTo(x + w, 56 - h);
+    g.closePath();
+    g.fill();
+  }
+  // Gantry cranes.
+  for (const cx of [210, 560, 760, 1080]) {
+    g.strokeStyle = SIL;
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(cx, 58); g.lineTo(cx, 14);
+    g.moveTo(cx, 20); g.lineTo(cx + 54, 20);
+    g.moveTo(cx, 30); g.lineTo(cx + 30, 20);
+    g.moveTo(cx + 54, 20); g.lineTo(cx + 54, 34);
+    g.stroke();
+    g.fillStyle = 'rgba(255,214,140,0.7)';
+    g.fillRect(cx + 52, 34, 3, 3);
+  }
+  // A moored ship with a single mast light.
+  g.fillStyle = SIL;
+  g.beginPath();
+  g.moveTo(660, 50); g.lineTo(820, 50); g.lineTo(808, 58); g.lineTo(672, 58);
+  g.closePath();
+  g.fill();
+  g.fillRect(736, 30, 2, 20);
+  g.fillStyle = 'rgba(255,238,190,0.9)';
+  g.beginPath();
+  g.arc(737, 29, 2.2, 0, Math.PI * 2);
+  g.fill();
+
   // Crowd: tight rows of painted dots, denser at the front of the stand.
   const dot = (x, y, r) => {
     const warm = rng() < 0.1;
@@ -71,8 +128,8 @@ function paintStands(g, rng) {
       : ['#1c2e42', '#24384e', '#2b445c', '#16253a'][Math.floor(rng() * 4)];
     speckle(g, rng, x, y, r, tone, 0.95);
   };
-  for (let row = 0; row < 7; row++) {
-    const y = 12 + row * 12.5;
+  for (let row = 0; row < 3; row++) {
+    const y = 66 + row * 11.5;
     for (let x = 8; x < W - 8; x += 7.2) {
       if (rng() < 0.88) dot(x + range(rng, -2, 2), y + range(rng, -2.2, 2.2), range(rng, 2.0, 3.4));
     }
@@ -106,7 +163,7 @@ function paintStands(g, rng) {
   // Terrace steps behind the crowd: faint risers that give the stand depth.
   g.strokeStyle = 'rgba(150,185,205,0.09)';
   g.lineWidth = 1;
-  for (const y of [24, 49, 74]) {
+  for (const y of [64, 80, 96]) {
     g.beginPath();
     g.moveTo(0, y + 0.5);
     g.lineTo(W, y + 0.5);
